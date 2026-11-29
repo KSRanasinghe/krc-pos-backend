@@ -17,7 +17,7 @@ public class OrderSummaryDto {
     private UUID uuid;
     private String orderNo;
     private OrderStatus status;
-    private CustomerDto customer;
+    private CustomerResDto customer;
     private String invoiceNo;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

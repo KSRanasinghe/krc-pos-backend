@@ -29,6 +29,7 @@ public class OrderService {
     private final OrderRepo orderRepo;
     private final OrderItemRepo orderItemRepo;
     private final TaskVariantsRepo variantsRepo;
+    private final AllocationService allocationService;
 
     @Transactional
     public OrderSummaryDto createOrder(OrderRequestDto orderReqDto) {
@@ -157,11 +158,13 @@ public class OrderService {
                 .uuid(order.getUuid())
                 .orderNo(order.getOrderNo())
                 .status(order.getStatus())
-                .customer(CustomerDto.builder()
+                .customer(CustomerResDto.builder()
                         .uuid(order.getCustomer().getUuid())
                         .name(order.getCustomer().getName())
                         .phone(order.getCustomer().getPhone())
                         .note(order.getCustomer().getNote())
+                        .walletBalance(order.getCustomer().getWalletBalance())
+                        .due(allocationService.calculateTotalDue(order.getCustomer()))
                         .build())
                 .invoiceNo(order.getInvoice() != null ? order.getInvoice().getInvNumber() : null)
                 .createdAt(order.getCreatedAt())

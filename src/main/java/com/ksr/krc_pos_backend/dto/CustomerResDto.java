@@ -11,10 +11,11 @@ import java.util.UUID;
 @NoArgsConstructor
 @Data
 @Builder
-public class CustomerDto {
+public class CustomerResDto {
     private UUID uuid;
     private String name;
     private String phone;
     private String note;
     private Double walletBalance;
+    private Double due;
 }

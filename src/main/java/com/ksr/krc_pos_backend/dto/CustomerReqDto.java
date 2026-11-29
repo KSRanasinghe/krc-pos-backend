@@ -5,10 +5,14 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Builder
-@Data
-@NoArgsConstructor
+import java.util.UUID;
+
 @AllArgsConstructor
-public class CustomerDueDto {
-    private Double totalDue;
+@NoArgsConstructor
+@Data
+@Builder
+public class CustomerReqDto {
+    private String name;
+    private String phone;
+    private String note;
 }

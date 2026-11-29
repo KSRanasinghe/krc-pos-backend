@@ -12,6 +12,6 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 public class OrderRequestDto {
-    private CustomerDto customer;
+    private CustomerReqDto customer;
     private List<OrderItemReqDto> orderItems;
 }
