@@ -15,7 +15,6 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
 
 @Service
 @RequiredArgsConstructor
@@ -26,21 +25,6 @@ public class UserService {
     private final RefreshTokenService refreshTokenService;
     private final JwtService jwtService;
     private final RefreshTokenRepo refreshTokenRepo;
-
-    public UserResponseDto register(@RequestBody UserRequestDto userRequestDto) {
-        User user = User.builder()
-                .username(userRequestDto.getUsername())
-                .password(encoder.encode(userRequestDto.getPassword()))
-                .build();
-
-        User savedUser = repo.save(user);
-
-        return UserResponseDto.builder()
-                .uuid(savedUser.getUuid())
-                .username(savedUser.getUsername())
-                .createdAt(savedUser.getCreatedAt())
-                .build();
-    }
 
     public AuthResponseDto login(UserRequestDto userRequestDto) {
         authManager.authenticate(
