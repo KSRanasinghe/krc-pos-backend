@@ -3,6 +3,7 @@ package com.ksr.krc_pos_backend.controller;
 import com.ksr.krc_pos_backend.dto.DesignTaskDto;
 import com.ksr.krc_pos_backend.dto.TaskVariantDto;
 import com.ksr.krc_pos_backend.service.DesignTaskService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,7 @@ public class TaskController {
     }
 
     @PostMapping
-    public ResponseEntity<DesignTaskDto> addTask(@RequestBody DesignTaskDto designTaskDto) {
+    public ResponseEntity<DesignTaskDto> addTask(@Valid @RequestBody DesignTaskDto designTaskDto) {
         return new ResponseEntity<>(taskService.addTask(designTaskDto), HttpStatus.CREATED);
     }
 
@@ -39,7 +40,7 @@ public class TaskController {
     }
 
     @PostMapping("/variants")
-    public ResponseEntity<TaskVariantDto> addVariant(@RequestBody TaskVariantDto taskVariantDto) {
+    public ResponseEntity<TaskVariantDto> addVariant(@Valid @RequestBody TaskVariantDto taskVariantDto) {
         return new ResponseEntity<>(taskService.addVariant(taskVariantDto), HttpStatus.CREATED);
     }
 
@@ -49,7 +50,7 @@ public class TaskController {
     }
 
     @PutMapping("/variants/{uuid}")
-    public ResponseEntity<TaskVariantDto> updateVariant(@PathVariable UUID uuid, @RequestBody TaskVariantDto taskVariantDto) {
+    public ResponseEntity<TaskVariantDto> updateVariant(@PathVariable UUID uuid, @Valid @RequestBody TaskVariantDto taskVariantDto) {
         return new ResponseEntity<>(taskService.updateVariant(uuid, taskVariantDto), HttpStatus.OK);
     }
 }

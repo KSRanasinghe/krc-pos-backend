@@ -4,6 +4,7 @@ import com.ksr.krc_pos_backend.dto.PaymentReqDto;
 import com.ksr.krc_pos_backend.dto.PaymentResDto;
 import com.ksr.krc_pos_backend.service.PaymentService;
 import com.ksr.krc_pos_backend.util.PdfResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -27,7 +28,7 @@ public class PaymentController {
     }
 
     @PostMapping
-    public ResponseEntity<byte[]> createPayment(@RequestBody PaymentReqDto paymentReqDto)
+    public ResponseEntity<byte[]> createPayment(@Valid @RequestBody PaymentReqDto paymentReqDto)
             throws Exception {
         PdfResponse response = paymentService.createPayment(paymentReqDto);
         return ResponseEntity.ok()

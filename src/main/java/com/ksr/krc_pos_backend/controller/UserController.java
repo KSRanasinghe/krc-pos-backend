@@ -3,6 +3,7 @@ package com.ksr.krc_pos_backend.controller;
 import com.ksr.krc_pos_backend.dto.AuthResponseDto;
 import com.ksr.krc_pos_backend.dto.UserRequestDto;
 import com.ksr.krc_pos_backend.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +17,7 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponseDto> login(@RequestBody UserRequestDto userRequestDto) {
+    public ResponseEntity<AuthResponseDto> login(@Valid @RequestBody UserRequestDto userRequestDto) {
         return new ResponseEntity<>(userService.login(userRequestDto), HttpStatus.OK);
     }
 

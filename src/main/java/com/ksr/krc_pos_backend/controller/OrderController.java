@@ -6,6 +6,7 @@ import com.ksr.krc_pos_backend.dto.OrderRequestDto;
 import com.ksr.krc_pos_backend.dto.OrderSummaryDto;
 import com.ksr.krc_pos_backend.model.enums.OrderStatus;
 import com.ksr.krc_pos_backend.service.OrderService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,12 +36,12 @@ public class OrderController {
     }
 
     @PostMapping
-    public ResponseEntity<OrderSummaryDto> createOrder(@RequestBody OrderRequestDto orderReqDto) {
+    public ResponseEntity<OrderSummaryDto> createOrder(@Valid @RequestBody OrderRequestDto orderReqDto) {
         return new ResponseEntity<>(orderService.createOrder(orderReqDto), HttpStatus.CREATED);
     }
 
     @PostMapping("/{uuid}/items")
-    public ResponseEntity<OrderSummaryDto> addNewItems(@PathVariable UUID uuid, @RequestBody List<OrderItemReqDto> items){
+    public ResponseEntity<OrderSummaryDto> addNewItems(@PathVariable UUID uuid, @Valid @RequestBody List<OrderItemReqDto> items){
         return ResponseEntity.ok(orderService.addNewItems(uuid, items));
     }
 
