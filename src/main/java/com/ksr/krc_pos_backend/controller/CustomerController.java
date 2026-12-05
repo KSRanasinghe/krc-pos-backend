@@ -3,10 +3,12 @@ package com.ksr.krc_pos_backend.controller;
 import com.ksr.krc_pos_backend.dto.CustomerResDto;
 import com.ksr.krc_pos_backend.service.CustomerService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/customer")
@@ -16,14 +18,17 @@ public class CustomerController {
     private final CustomerService customerService;
 
     @GetMapping
-    public ResponseEntity<List<CustomerResDto>> getAllCustomers(
-            @RequestParam(required = false) String phone
+    public ResponseEntity<Page<CustomerResDto>> getAllCustomers(
+            @RequestParam(required = false) String phone,
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
-        return ResponseEntity.ok(customerService.getAllCustomers(phone));
+        return ResponseEntity.ok(customerService.getAllCustomers(phone, pageable));
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<CustomerResDto>> searchByPhone(@RequestParam String phone) {
-        return ResponseEntity.ok(customerService.getAllCustomers(phone));
+    public ResponseEntity<Page<CustomerResDto>> searchByPhone(
+            @RequestParam String phone,
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return ResponseEntity.ok(customerService.getAllCustomers(phone, pageable));
     }
 }

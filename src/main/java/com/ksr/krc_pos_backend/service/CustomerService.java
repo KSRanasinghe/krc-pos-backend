@@ -6,10 +6,9 @@ import com.ksr.krc_pos_backend.model.Customer;
 import com.ksr.krc_pos_backend.repo.CustomerRepo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -33,9 +32,8 @@ public class CustomerService {
         return savedCustomer;
     }
 
-    public List<CustomerResDto> getAllCustomers(String phone) {
-        return customerRepo.findByPhoneContaining(phone != null ? phone : "")
-                .stream()
+    public Page<CustomerResDto> getAllCustomers(String phone, Pageable pageable) {
+        return customerRepo.findByPhoneContaining(phone != null ? phone : "", pageable)
                 .map(customer -> CustomerResDto.builder()
                         .uuid(customer.getUuid())
                         .name(customer.getName())
@@ -43,7 +41,6 @@ public class CustomerService {
                         .note(customer.getNote())
                         .walletBalance(customer.getWalletBalance())
                         .due(allocationService.calculateTotalDue(customer))
-                        .build())
-                .collect(Collectors.toList());
+                        .build());
     }
 }

@@ -5,12 +5,15 @@ import com.ksr.krc_pos_backend.model.enums.InvoiceStatus;
 import com.ksr.krc_pos_backend.service.InvoiceService;
 import com.ksr.krc_pos_backend.util.PdfResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -21,12 +24,13 @@ public class InvoiceController {
     private final InvoiceService invoiceService;
 
     @GetMapping
-    public ResponseEntity<List<InvoiceSummaryDto>> getAllInvoices(
+    public ResponseEntity<Page<InvoiceSummaryDto>> getAllInvoices(
             @RequestParam(required = false) String invNo,
             @RequestParam(required = false) String phone,
-            @RequestParam(required = false) InvoiceStatus status
+            @RequestParam(required = false) InvoiceStatus status,
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
-        return ResponseEntity.ok(invoiceService.getAllInvoices(invNo, phone, status));
+        return ResponseEntity.ok(invoiceService.getAllInvoices(invNo, phone, status, pageable));
     }
 
     @PostMapping("/{orderUuid}")

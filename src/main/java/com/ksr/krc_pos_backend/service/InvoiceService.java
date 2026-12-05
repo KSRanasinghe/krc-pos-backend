@@ -11,6 +11,8 @@ import com.ksr.krc_pos_backend.repo.*;
 import com.ksr.krc_pos_backend.util.PdfResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -132,12 +134,10 @@ public class InvoiceService {
                 .build();
     }
 
-    public List<InvoiceSummaryDto> getAllInvoices(String invNo, String phone, InvoiceStatus status) {
+    public Page<InvoiceSummaryDto> getAllInvoices(String invNo, String phone, InvoiceStatus status, Pageable pageable) {
         String formattedInvNo = invNo != null ? "INV-" + invNo : null;
-        return invoiceRepo.findByFilters(formattedInvNo, phone, status)
-                .stream()
-                .map(this::mapToSummaryDto)
-                .toList();
+        return invoiceRepo.findByFilters(formattedInvNo, phone, status, pageable)
+                .map(this::mapToSummaryDto);
     }
 
     public PdfResponse getInvoicePdf(UUID uuid) throws Exception {

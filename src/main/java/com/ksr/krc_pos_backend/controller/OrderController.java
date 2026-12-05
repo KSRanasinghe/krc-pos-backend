@@ -8,6 +8,10 @@ import com.ksr.krc_pos_backend.model.enums.OrderStatus;
 import com.ksr.krc_pos_backend.service.OrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,11 +27,12 @@ public class OrderController {
     private final OrderService orderService;
 
     @GetMapping
-    public ResponseEntity<List<OrderSummaryDto>> getAllOrders(
+    public ResponseEntity<Page<OrderSummaryDto>> getAllOrders(
             @RequestParam(required = false) OrderStatus status,
             @RequestParam(required = false) String orderNo,
-            @RequestParam(required = false) String phone) {
-        return ResponseEntity.ok(orderService.getAllOrders(status, orderNo, phone));
+            @RequestParam(required = false) String phone,
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return ResponseEntity.ok(orderService.getAllOrders(status, orderNo, phone, pageable));
     }
 
     @GetMapping("/{uuid}")

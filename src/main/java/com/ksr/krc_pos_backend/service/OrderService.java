@@ -14,6 +14,8 @@ import com.ksr.krc_pos_backend.repo.OrderRepo;
 import com.ksr.krc_pos_backend.repo.TaskVariantsRepo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,7 +23,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -76,12 +77,10 @@ public class OrderService {
         return getOrderSummaryDto(savedOrder);
     }
 
-    public List<OrderSummaryDto> getAllOrders(OrderStatus status, String orderNo, String phone) {
+    public Page<OrderSummaryDto> getAllOrders(OrderStatus status, String orderNo, String phone, Pageable pageable) {
         String formattedOrderNo = orderNo != null ? "ORD-" + orderNo : null;
-        return orderRepo.findByFilters(status, formattedOrderNo, phone)
-                .stream()
-                .map(this::getOrderSummaryDto)
-                .collect(Collectors.toList());
+        return orderRepo.findByFilters(status, formattedOrderNo, phone, pageable)
+                .map(this::getOrderSummaryDto);
     }
 
     public OrderDetailedDto getOrder(UUID uuid) {

@@ -4,6 +4,8 @@ import com.ksr.krc_pos_backend.model.Invoice;
 import com.ksr.krc_pos_backend.model.Payment;
 import com.ksr.krc_pos_backend.model.enums.InvoiceStatus;
 import com.ksr.krc_pos_backend.model.enums.PaymentMethod;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,7 +19,7 @@ import java.util.UUID;
 public interface PaymentRepo extends JpaRepository<Payment, Integer> {
     Optional<Payment> findByUuid(UUID uuid);
 
-    List<Payment> findByCustomerPhoneContaining(String phone);
+    Page<Payment> findByCustomerPhoneContaining(String phone, Pageable pageable);
 
     @Query("SELECT COALESCE(SUM(p.amount), 0) FROM Payment p WHERE " +
             "p.method <> :excluded AND " +

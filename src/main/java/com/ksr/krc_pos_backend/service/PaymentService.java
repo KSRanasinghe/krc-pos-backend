@@ -18,6 +18,8 @@ import com.ksr.krc_pos_backend.repo.PaymentRepo;
 import com.ksr.krc_pos_backend.util.PdfResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -102,13 +104,10 @@ public class PaymentService {
         return getPaymentPdf(newPayment.getUuid());
     }
 
-    public List<PaymentResDto> getAllPayments(String phone) {
-        List<Payment> payments = paymentRepo
-                .findByCustomerPhoneContaining(phone != null ? phone : "");
-
-        return payments.stream()
-                .map(this::mapToDto)
-                .toList();
+    public Page<PaymentResDto> getAllPayments(String phone, Pageable pageable) {
+        return paymentRepo
+                .findByCustomerPhoneContaining(phone != null ? phone : "", pageable)
+                .map(this::mapToDto);
     }
 
     private PaymentResDto mapToDto(Payment payment) {
