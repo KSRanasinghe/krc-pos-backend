@@ -5,11 +5,13 @@ import com.ksr.krc_pos_backend.dto.CustomerResDto;
 import com.ksr.krc_pos_backend.model.Customer;
 import com.ksr.krc_pos_backend.repo.CustomerRepo;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CustomerService {
@@ -24,7 +26,11 @@ public class CustomerService {
                 .note(customerResDto.getNote())
                 .build();
 
-        return customerRepo.save(customer);
+        Customer savedCustomer = customerRepo.save(customer);
+
+        log.info("Created new customer {} ({})", savedCustomer.getName(), savedCustomer.getPhone());
+
+        return savedCustomer;
     }
 
     public List<CustomerResDto> getAllCustomers(String phone) {

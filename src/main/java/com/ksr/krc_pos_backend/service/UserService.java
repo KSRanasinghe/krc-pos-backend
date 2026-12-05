@@ -12,11 +12,13 @@ import com.ksr.krc_pos_backend.security.AppUserDetails;
 import com.ksr.krc_pos_backend.security.JwtService;
 import com.ksr.krc_pos_backend.security.RefreshTokenService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -36,6 +38,8 @@ public class UserService {
 
         String accessToken = jwtService.generateToken(new AppUserDetails(user));
         RefreshToken refreshToken = refreshTokenService.generateRefreshToken(user);
+
+        log.info("User {} logged in", user.getUsername());
 
         return AuthResponseDto.builder()
                 .accessToken(accessToken)
@@ -58,6 +62,8 @@ public class UserService {
         String newAccessToken = jwtService.generateToken(new AppUserDetails(user));
         RefreshToken newRefreshToken = refreshTokenService.generateRefreshToken(user);
 
+        log.info("Refreshed tokens for user {}", user.getUsername());
+
         return AuthResponseDto.builder()
                 .accessToken(newAccessToken)
                 .refreshToken(newRefreshToken.getToken())
@@ -77,5 +83,7 @@ public class UserService {
 
         token.setRevoked(true);
         refreshTokenRepo.save(token);
+
+        log.info("User {} logged out", token.getUser().getUsername());
     }
 }

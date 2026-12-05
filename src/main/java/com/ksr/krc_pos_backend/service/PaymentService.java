@@ -17,6 +17,7 @@ import com.ksr.krc_pos_backend.repo.PaymentAllocationRepo;
 import com.ksr.krc_pos_backend.repo.PaymentRepo;
 import com.ksr.krc_pos_backend.util.PdfResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +27,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
@@ -91,7 +93,11 @@ public class PaymentService {
         if (moneyLeft > 0.001) {
             customer.setWalletBalance(customer.getWalletBalance() + moneyLeft);
             customerRepo.save(customer);
+            log.info("Added {} to wallet balance for customer {}", moneyLeft, customer.getPhone());
         }
+
+        log.info("Recorded payment of {} ({}) for customer {}",
+                paymentReqDto.getAmount(), paymentReqDto.getMethod(), customer.getPhone());
 
         return getPaymentPdf(newPayment.getUuid());
     }

@@ -8,12 +8,14 @@ import com.ksr.krc_pos_backend.model.TaskVariant;
 import com.ksr.krc_pos_backend.repo.DesignTaskRepo;
 import com.ksr.krc_pos_backend.repo.TaskVariantsRepo;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class DesignTaskService {
@@ -40,6 +42,8 @@ public class DesignTaskService {
 
         DesignTask savedTask = designTaskRepo.save(task);
 
+        log.info("Created design task {}", savedTask.getName());
+
         return DesignTaskDto.builder()
                 .uuid(savedTask.getUuid())
                 .name(savedTask.getName())
@@ -55,6 +59,8 @@ public class DesignTaskService {
         designTask.setActive(!designTask.isActive());
 
         designTaskRepo.save(designTask);
+
+        log.info("Toggled design task {} active state to {}", designTask.getName(), designTask.isActive());
 
         return DesignTaskDto.builder()
                 .uuid(designTask.getUuid())
@@ -91,6 +97,8 @@ public class DesignTaskService {
 
         TaskVariant savedVariant = taskVariantsRepo.save(taskVariant);
 
+        log.info("Created variant {} for task {}", savedVariant.getLabel(), designTask.getName());
+
         return TaskVariantDto.builder()
                 .uuid(savedVariant.getUuid())
                 .label(savedVariant.getLabel())
@@ -109,6 +117,8 @@ public class DesignTaskService {
 
         TaskVariant savedVariant = taskVariantsRepo.save(taskVariant);
 
+        log.info("Toggled variant {} active state to {}", savedVariant.getLabel(), savedVariant.isActive());
+
         return TaskVariantDto.builder()
                 .uuid(savedVariant.getUuid())
                 .label(savedVariant.getLabel())
@@ -126,6 +136,8 @@ public class DesignTaskService {
         taskVariant.setPrice(taskVariantDto.getPrice());
 
         TaskVariant savedVariant = taskVariantsRepo.save(taskVariant);
+
+        log.info("Updated variant {}", savedVariant.getLabel());
 
         return TaskVariantDto.builder()
                 .uuid(savedVariant.getUuid())

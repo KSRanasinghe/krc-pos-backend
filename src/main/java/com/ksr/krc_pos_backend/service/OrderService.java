@@ -13,6 +13,7 @@ import com.ksr.krc_pos_backend.repo.OrderItemRepo;
 import com.ksr.krc_pos_backend.repo.OrderRepo;
 import com.ksr.krc_pos_backend.repo.TaskVariantsRepo;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class OrderService {
@@ -68,6 +70,9 @@ public class OrderService {
 
         orderItemRepo.saveAll(orderItems);
 
+        log.info("Created order {} with {} item(s) for customer {}",
+                orderNumber, orderItems.size(), customer.getPhone());
+
         return getOrderSummaryDto(savedOrder);
     }
 
@@ -111,6 +116,9 @@ public class OrderService {
         order.setStatus(OrderStatus.CANCELLED);
         order.setUpdatedAt(LocalDateTime.now());
         Order savedOrder = orderRepo.save(order);
+
+        log.info("Cancelled order {}", order.getOrderNo());
+
         return getOrderSummaryDto(savedOrder);
     }
 
@@ -119,6 +127,8 @@ public class OrderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Item not found"));
 
         orderItemRepo.delete(item);
+
+        log.info("Deleted order item {} from order {}", uuid, item.getOrder().getOrderNo());
     }
 
     @Transactional
@@ -152,6 +162,9 @@ public class OrderService {
 
         order.setUpdatedAt(LocalDateTime.now());
         Order savedOrder = orderRepo.save(order);
+
+        log.info("Added {} item(s) to order {}", items.size(), order.getOrderNo());
+
         return getOrderSummaryDto(savedOrder);
     }
 

@@ -10,12 +10,14 @@ import com.ksr.krc_pos_backend.model.enums.PaymentMethod;
 import com.ksr.krc_pos_backend.repo.*;
 import com.ksr.krc_pos_backend.util.PdfResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class InvoiceService {
@@ -68,6 +70,8 @@ public class InvoiceService {
         order.setInvoice(invoice);
         orderRepo.save(order);
 
+        log.info("Created invoice {} for order {} (net total {})", invNumber, order.getOrderNo(), netTotal);
+
         //5. find customer
         Customer customer = customerRepo
                 .findByPhoneForUpdate(invoice.getCustomer().getPhone())
@@ -98,6 +102,9 @@ public class InvoiceService {
             //6e. save customer
             customer.setWalletBalance(walletBalance);
             customerRepo.save(customer);
+
+            log.info("Applied wallet credit {} to invoice {} for customer {}",
+                    walletUsed, invoice.getInvNumber(), customer.getPhone());
         }
 
         //7. return pdf response
