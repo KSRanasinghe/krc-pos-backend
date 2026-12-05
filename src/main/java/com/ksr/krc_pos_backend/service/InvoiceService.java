@@ -1,6 +1,8 @@
 package com.ksr.krc_pos_backend.service;
 
 import com.ksr.krc_pos_backend.dto.InvoiceSummaryDto;
+import com.ksr.krc_pos_backend.exception.BadRequestException;
+import com.ksr.krc_pos_backend.exception.ResourceNotFoundException;
 import com.ksr.krc_pos_backend.model.*;
 import com.ksr.krc_pos_backend.model.enums.InvoiceStatus;
 import com.ksr.krc_pos_backend.model.enums.OrderStatus;
@@ -31,13 +33,13 @@ public class InvoiceService {
     public PdfResponse createInvoice(UUID orderUuid, Double discount) throws Exception {
         //1. find order
         Order order = orderRepo.findByUuid(orderUuid)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
 
         if (order.getInvoice() != null) {
-            throw new RuntimeException("Invoice already exists for this order");
+            throw new BadRequestException("Invoice already exists for this order");
         }
         if (order.getStatus() == OrderStatus.CANCELLED) {
-            throw new RuntimeException("Cannot invoice a cancelled order");
+            throw new BadRequestException("Cannot invoice a cancelled order");
         }
 
         //2. calculate total
@@ -69,7 +71,7 @@ public class InvoiceService {
         //5. find customer
         Customer customer = customerRepo
                 .findByPhoneForUpdate(invoice.getCustomer().getPhone())
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
 
         //6. check wallet
         double walletBalance = customer.getWalletBalance();
@@ -126,7 +128,7 @@ public class InvoiceService {
 
     public PdfResponse getInvoicePdf(UUID uuid) throws Exception {
         Invoice invoice = invoiceRepo.findByUuid(uuid)
-                .orElseThrow(() -> new RuntimeException("Invoice not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Invoice not found"));
 
         List<OrderItem> orderItems = orderItemRepo.findByOrder(invoice.getOrder());
 
@@ -138,7 +140,7 @@ public class InvoiceService {
 
     public InvoiceSummaryDto getInvoice(UUID uuid) throws Exception {
         Invoice invoice = invoiceRepo.findByUuid(uuid)
-                .orElseThrow(() -> new RuntimeException("Invoice not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Invoice not found"));
 
         return mapToSummaryDto(invoice);
     }

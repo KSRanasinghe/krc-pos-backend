@@ -1,6 +1,8 @@
 package com.ksr.krc_pos_backend.service;
 
 import com.ksr.krc_pos_backend.dto.*;
+import com.ksr.krc_pos_backend.exception.BadRequestException;
+import com.ksr.krc_pos_backend.exception.ResourceNotFoundException;
 import com.ksr.krc_pos_backend.model.Customer;
 import com.ksr.krc_pos_backend.model.Order;
 import com.ksr.krc_pos_backend.model.OrderItem;
@@ -53,7 +55,7 @@ public class OrderService {
                 .map(itemDto -> {
                     //get the matching variant
                     TaskVariant variant = variantsRepo.findByUuid(itemDto.getVariantUuid())
-                            .orElseThrow(() -> new RuntimeException("Variant not found"));
+                            .orElseThrow(() -> new ResourceNotFoundException("Variant not found"));
 
                     return OrderItem.builder()
                             .quantity(itemDto.getQuantity())
@@ -79,7 +81,7 @@ public class OrderService {
 
     public OrderDetailedDto getOrder(UUID uuid) {
         Order order = orderRepo.findByUuid(uuid)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
 
         List<OrderItemResDto> orderItems = order.getOrderItems()
                 .stream()
@@ -100,10 +102,10 @@ public class OrderService {
 
     public OrderSummaryDto cancelOrder(UUID uuid) {
         Order order = orderRepo.findByUuid(uuid)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
 
         if (order.getStatus() == OrderStatus.COMPLETED) {
-            throw new RuntimeException("Cannot cancel a completed order");
+            throw new BadRequestException("Cannot cancel a completed order");
         }
 
         order.setStatus(OrderStatus.CANCELLED);
@@ -114,7 +116,7 @@ public class OrderService {
 
     public void deleteOrderItem(UUID uuid) {
         OrderItem item = orderItemRepo.findByUuid(uuid)
-                .orElseThrow(() -> new RuntimeException("Item not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Item not found"));
 
         orderItemRepo.delete(item);
     }
@@ -122,12 +124,12 @@ public class OrderService {
     @Transactional
     public OrderSummaryDto addNewItems(UUID uuid, List<OrderItemReqDto> items) {
         Order order = orderRepo.findByUuid(uuid)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
 
         for (OrderItemReqDto itemDto: items){
             //get the matching variant
             TaskVariant variant = variantsRepo.findByUuid(itemDto.getVariantUuid())
-                    .orElseThrow(() -> new RuntimeException("Variant not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Variant not found"));
 
             //check is existing item
             Optional<OrderItem> existingItem = orderItemRepo.findByOrderAndTaskVariant(order, variant);

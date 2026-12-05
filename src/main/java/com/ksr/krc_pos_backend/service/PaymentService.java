@@ -3,6 +3,8 @@ package com.ksr.krc_pos_backend.service;
 import com.ksr.krc_pos_backend.dto.PaymentReqDto;
 import com.ksr.krc_pos_backend.dto.PaymentResDto;
 import com.ksr.krc_pos_backend.dto.SettledInvoiceDto;
+import com.ksr.krc_pos_backend.exception.BadRequestException;
+import com.ksr.krc_pos_backend.exception.ResourceNotFoundException;
 import com.ksr.krc_pos_backend.model.Customer;
 import com.ksr.krc_pos_backend.model.Invoice;
 import com.ksr.krc_pos_backend.model.Payment;
@@ -37,21 +39,21 @@ public class PaymentService {
     @Transactional(rollbackFor = Exception.class)
     public PdfResponse createPayment(PaymentReqDto paymentReqDto) throws Exception {
         // 1. Check the request: amount > 0, method is not WALLET_DEDUCTION
-        //    (if wrong, throw RuntimeException)
+        //    (if wrong, throw BadRequestException)
         if (paymentReqDto.getAmount() <= 0 || paymentReqDto.getMethod() == PaymentMethod.WALLET_DEDUCTION) {
-            throw new RuntimeException("Invalid Payment Request");
+            throw new BadRequestException("Invalid Payment Request");
         }
 
         // 2. Find and lock the customer by phone (findByPhoneForUpdate)
-        //    (if not found, throw RuntimeException)
+        //    (if not found, throw ResourceNotFoundException)
         Customer customer = customerRepo.findByPhoneForUpdate(paymentReqDto.getPhone())
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
 
         // 3. Check the customer has some due (calculateTotalDue > 0)
-        //    (if not, throw RuntimeException "No due amount")
+        //    (if not, throw BadRequestException "No due amount")
         Double totalDue = allocationService.calculateTotalDue(customer);
         if (totalDue <= 0.001) {
-            throw new RuntimeException("No due amount");
+            throw new BadRequestException("No due amount");
         }
 
         // 4. Build and save the Payment (customer, amount, method)
@@ -134,7 +136,7 @@ public class PaymentService {
 
     public PdfResponse getPaymentPdf(UUID uuid) throws Exception{
         Payment payment = paymentRepo.findByUuid(uuid)
-                .orElseThrow(() -> new RuntimeException("Payment not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
 
         PaymentResDto dto = mapToDto(payment);
 

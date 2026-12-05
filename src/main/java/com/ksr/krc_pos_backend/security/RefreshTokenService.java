@@ -1,5 +1,7 @@
 package com.ksr.krc_pos_backend.security;
 
+import com.ksr.krc_pos_backend.exception.ResourceNotFoundException;
+import com.ksr.krc_pos_backend.exception.UnauthorizedException;
 import com.ksr.krc_pos_backend.model.RefreshToken;
 import com.ksr.krc_pos_backend.model.User;
 import com.ksr.krc_pos_backend.repo.RefreshTokenRepo;
@@ -38,10 +40,10 @@ public class RefreshTokenService {
 
     public RefreshToken validateRefreshToken(String token) {
         RefreshToken refreshToken = refreshTokenRepo.findByToken(token)
-                .orElseThrow(() -> new RuntimeException("Refresh token not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Refresh token not found"));
 
         if (refreshToken.isRevoked() || refreshToken.getExpiresAt().isBefore(LocalDateTime.now())) {
-            throw new RuntimeException("Refresh token expired or revoked");
+            throw new UnauthorizedException("Refresh token expired or revoked");
         }
 
         return refreshToken;

@@ -3,6 +3,7 @@ package com.ksr.krc_pos_backend.service;
 import com.ksr.krc_pos_backend.dto.AuthResponseDto;
 import com.ksr.krc_pos_backend.dto.UserRequestDto;
 import com.ksr.krc_pos_backend.dto.UserResponseDto;
+import com.ksr.krc_pos_backend.exception.ResourceNotFoundException;
 import com.ksr.krc_pos_backend.model.RefreshToken;
 import com.ksr.krc_pos_backend.model.User;
 import com.ksr.krc_pos_backend.repo.RefreshTokenRepo;
@@ -31,7 +32,7 @@ public class UserService {
                 new UsernamePasswordAuthenticationToken(userRequestDto.getUsername(), userRequestDto.getPassword())
         );
 
-        User user = repo.findByUsername(userRequestDto.getUsername()).orElseThrow(() -> new RuntimeException("User not found"));
+        User user = repo.findByUsername(userRequestDto.getUsername()).orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         String accessToken = jwtService.generateToken(new AppUserDetails(user));
         RefreshToken refreshToken = refreshTokenService.generateRefreshToken(user);
@@ -72,7 +73,7 @@ public class UserService {
 
     public void logout(String refreshToken) {
         RefreshToken token = refreshTokenRepo.findByToken(refreshToken)
-                .orElseThrow(() -> new RuntimeException("Token not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Token not found"));
 
         token.setRevoked(true);
         refreshTokenRepo.save(token);

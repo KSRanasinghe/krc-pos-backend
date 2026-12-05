@@ -2,6 +2,7 @@ package com.ksr.krc_pos_backend.service;
 
 import com.ksr.krc_pos_backend.dto.DesignTaskDto;
 import com.ksr.krc_pos_backend.dto.TaskVariantDto;
+import com.ksr.krc_pos_backend.exception.ResourceNotFoundException;
 import com.ksr.krc_pos_backend.model.DesignTask;
 import com.ksr.krc_pos_backend.model.TaskVariant;
 import com.ksr.krc_pos_backend.repo.DesignTaskRepo;
@@ -49,7 +50,7 @@ public class DesignTaskService {
 
     public DesignTaskDto updateTaskState(UUID uuid) {
         DesignTask designTask = designTaskRepo.findByUuid(uuid)
-                .orElseThrow(() -> new RuntimeException("No task found"));
+                .orElseThrow(() -> new ResourceNotFoundException("No task found"));
 
         designTask.setActive(!designTask.isActive());
 
@@ -64,7 +65,7 @@ public class DesignTaskService {
 
     public List<TaskVariantDto> findByDesignTaskUuid(UUID uuid) {
         DesignTask designTask = designTaskRepo.findByUuid(uuid)
-                .orElseThrow(() -> new RuntimeException("No task found"));
+                .orElseThrow(() -> new ResourceNotFoundException("No task found"));
 
         return taskVariantsRepo.findByDesignTaskUuid(designTask.getUuid())
                 .stream()
@@ -80,7 +81,7 @@ public class DesignTaskService {
 
     public TaskVariantDto addVariant(TaskVariantDto taskVariantDto) {
         DesignTask designTask = designTaskRepo.findByUuid(taskVariantDto.getTaskUuid())
-                .orElseThrow(() -> new RuntimeException("No task found"));
+                .orElseThrow(() -> new ResourceNotFoundException("No task found"));
 
         TaskVariant taskVariant = TaskVariant.builder()
                 .label(taskVariantDto.getLabel())
@@ -102,7 +103,7 @@ public class DesignTaskService {
 
     public TaskVariantDto updateVariantState(UUID uuid) {
         TaskVariant taskVariant = taskVariantsRepo.findByUuid(uuid)
-                .orElseThrow(() -> new RuntimeException("No task variant found"));
+                .orElseThrow(() -> new ResourceNotFoundException("No task variant found"));
 
         taskVariant.setActive(!taskVariant.isActive());
 
@@ -119,7 +120,7 @@ public class DesignTaskService {
 
     public TaskVariantDto updateVariant(UUID uuid, TaskVariantDto taskVariantDto) {
         TaskVariant taskVariant = taskVariantsRepo.findByUuid(uuid)
-                .orElseThrow(() -> new RuntimeException("No task variant found"));
+                .orElseThrow(() -> new ResourceNotFoundException("No task variant found"));
 
         taskVariant.setLabel(taskVariantDto.getLabel());
         taskVariant.setPrice(taskVariantDto.getPrice());
