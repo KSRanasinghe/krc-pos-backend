@@ -49,6 +49,13 @@ public class InvoiceService {
                 .mapToDouble(item -> item.getUnitPrice() * item.getQuantity())
                 .sum();
 
+        if (discount == null || discount < 0) {
+            throw new BadRequestException("Discount cannot be negative");
+        }
+        if (discount > total) {
+            throw new BadRequestException("Discount cannot exceed order total");
+        }
+
         //3. Calculate net total
         Double netTotal = total - discount;
 
