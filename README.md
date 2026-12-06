@@ -1,50 +1,35 @@
 # KR Creations POS — Backend
 
-A full-stack Point of Sale (POS) system built for **KR Creations**, a graphic design business, to manage customers, services, orders, and invoicing. This repository contains the backend API, built with Spring Boot.
+A Point of Sale (POS) system built for **KR Creations**, a graphic design business, to manage customers, design services, orders, payments, and invoicing. This repository is the backend API, built with Spring Boot.
 
-> Pairs with a React + TypeScript frontend (separate repository).
-
----
-
-## Overview
-
-This system replaces manual order tracking with a proper POS workflow: customers place orders for design services (social media posts, handbills, banners, cover designs, etc.), each with size/price variants, and the system generates PDF invoices automatically.
+> Pairs with a React + TypeScript frontend — [krc-pos-frontend](https://github.com/KSRanasinghe/krc-pos-frontend).
 
 ---
 
 ## Tech Stack
 
-- **Language / Framework:** Java, Spring Boot
-- **Database:** PostgreSQL
-- **Authentication:** JWT (access + refresh token flow)
+- **Language / Framework:** Java 25, Spring Boot 4
+- **Database:** PostgreSQL (Spring Data JPA / Hibernate)
+- **Authentication:** JWT access tokens + rotating, DB-backed refresh tokens
 - **PDF Generation:** Flying Saucer + Thymeleaf (HTML → PDF invoices)
-- **API Documentation:** Swagger / OpenAPI
-- **Containerization:** Docker Compose
+- **API Documentation:** springdoc-openapi / Swagger UI
+- **Testing:** JUnit 5 + Mockito
+- **CI/CD:** GitHub Actions
+- **Containerization:** Docker (multi-stage build)
 - **Build Tool:** Maven
 
 ---
 
-## Key Features
+## Features
 
-- **JWT Authentication** — secure login with access/refresh token rotation and silent refresh support on the client side
-- **Service Management** — full CRUD for design services offered by the business
-- **Service Variants** — services can have multiple size/price variants (e.g. A4 vs A3 handbill pricing) via a dedicated `ServiceVariant` entity
-- **Order Management** — create and track customer orders, with line-item pricing snapshotted at time of sale
-- **PDF Invoice Generation** — clean, branded invoices generated per order using Thymeleaf templates rendered to PDF via Flying Saucer
-- **Swagger UI** — interactive API documentation for all endpoints
-
----
-
-## Key Design Decisions
-
-A few notable architectural choices worth knowing before contributing:
-
-- **`ServiceVariant` entity** — decouples pricing/size options from the base `Service` entity, allowing a single service to offer multiple size/price combinations without duplicating service records.
-- **Snapshot pricing on `OrderItem`** — `unitPrice` is copied onto the `OrderItem` at the time of order creation rather than referenced live from `ServiceVariant`. This preserves historical accuracy — future price changes don't retroactively alter past invoices.
-- **One invoice per order** — invoicing is intentionally kept simple (1:1 with orders) rather than supporting partial or batched invoicing, to match the current scale of the business.
-- **Balance / credit carry-forward — deferred.** Customer running balances and credit tracking across orders are planned but not yet implemented; this is a known future phase, not an oversight.
-- **`AppUser` entity naming** — the user entity is named `AppUser` rather than `User` to avoid naming collisions with PostgreSQL/Spring's own reserved terms.
-- **Wrapper types over primitives** — JPA entity fields use wrapper types (`Integer`, `Long`) instead of primitives (`int`, `long`) to properly support `null` values, which primitives cannot represent (a lesson carried over from an earlier project).
+- JWT authentication with access/refresh token rotation
+- Customer, design task (service), order, payment, and invoice management
+- Order line items with price snapshotting, so past invoices stay accurate after price changes
+- Payment allocation across invoices with wallet/credit balance handling
+- PDF invoice generation per order
+- Server-side pagination on list endpoints (orders, invoices, payments, customers)
+- Dashboard summary endpoint for key business metrics
+- Configurable CORS allow-list and an env-controlled Swagger toggle, so API docs can be disabled in production
 
 ---
 
@@ -52,62 +37,91 @@ A few notable architectural choices worth knowing before contributing:
 
 ### Prerequisites
 
-- Java 17+
-- Maven
-- Docker & Docker Compose
-- PostgreSQL (if not using the provided Docker Compose setup)
+- Java 25
+- Maven (or use the included `./mvnw` wrapper)
+- PostgreSQL
+- Docker (optional, for containerized runs)
+
+### Environment Variables
+
+Copy `.env.example` to `.env` and fill in real values:
+
+| Variable | Description | Default |
+|---|---|---|
+| `SPRING_DATASOURCE_URL` | JDBC URL for PostgreSQL | `jdbc:postgresql://localhost:5432/krc_pos_db` |
+| `SPRING_DATASOURCE_USERNAME` | Database username | `postgres` |
+| `SPRING_DATASOURCE_PASSWORD` | Database password | — (required) |
+| `JWT_SECRET` | Secret key used to sign JWT access tokens | — (required) |
+| `APP_CORS_ALLOWED_ORIGINS` | Comma-separated list of allowed frontend origins | `http://localhost:5173` |
+| `SPRINGDOC_ENABLED` | Enables/disables Swagger UI and the OpenAPI docs endpoint | `true` |
+
+> Never commit real secrets. `.env` is gitignored — only `.env.example` is tracked.
 
 ### Running Locally
 
 ```bash
-# Clone the repository
-git clone <repo-url>
-cd <repo-name>
-
-# Start dependent services (PostgreSQL, etc.)
-docker compose up -d
-
-# Run the application
+git clone https://github.com/KSRanasinghe/krc-pos-backend.git
+cd krc-pos-backend
 ./mvnw spring-boot:run
 ```
 
-### Environment Variables
+The API starts on `http://localhost:8080`.
 
-Configure the following (e.g. via `application.yml` or a `.env` file):
+### Running Tests
 
-| Variable | Description |
-|---|---|
-| `SPRING_DATASOURCE_URL` | PostgreSQL connection URL |
-| `SPRING_DATASOURCE_USERNAME` | Database username |
-| `SPRING_DATASOURCE_PASSWORD` | Database password |
-| `JWT_SECRET` | Secret key used to sign JWT access tokens |
-| `JWT_REFRESH_SECRET` | Secret key used to sign JWT refresh tokens |
+```bash
+./mvnw test
+```
 
-> **Note:** Never commit real secrets. Use environment-specific config files excluded via `.gitignore`.
+### Running with Docker
+
+```bash
+docker build -t krc-pos-backend .
+docker run -p 8080:8080 --env-file .env krc-pos-backend
+```
 
 ### API Documentation
 
-Once running, Swagger UI is available at:
+With `SPRINGDOC_ENABLED=true` (default), Swagger UI is available at:
 
 ```
 http://localhost:8080/swagger-ui.html
 ```
+
+### Health Check
+
+```
+GET /actuator/health
+```
+
+---
+
+## CI/CD
+
+GitHub Actions runs on every push/PR: spins up a disposable Postgres container, runs the test suite, then builds the jar. See [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ---
 
 ## Project Structure
 
 ```
-src/main/java/.../
-├── config/          # Security, JWT, and app configuration
-├── controller/       # REST controllers
-├── dto/               # Request/response DTOs
-├── entity/            # JPA entities (Service, ServiceVariant, Order, OrderItem, AppUser, etc.)
-├── repository/        # Spring Data JPA repositories
-├── service/           # Business logic
-├── security/          # JWT filter, auth provider
-└── templates/          # Thymeleaf templates for PDF invoice generation
+src/main/java/com/ksr/krc_pos_backend/
+├── config/        # Security, CORS, and app configuration
+├── controller/     # REST controllers
+├── dto/            # Request/response DTOs
+├── exception/      # Custom exceptions + global exception handling
+├── model/          # JPA entities
+├── repo/           # Spring Data JPA repositories
+├── security/       # JWT filter, auth provider, refresh token logic
+├── service/        # Business logic
+└── util/           # Shared utilities
 ```
+
+---
+
+## Deployment
+
+Deployed as a Docker image on Render, backed by a managed PostgreSQL instance on Neon.
 
 ---
 
