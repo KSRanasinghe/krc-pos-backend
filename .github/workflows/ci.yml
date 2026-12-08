@@ -28,6 +28,9 @@ jobs:
     env:
       SPRING_DATASOURCE_PASSWORD: postgres
       JWT_SECRET: dGhpcy1pcy1hLWNpLW9ubHktc2VjcmV0LWtleS1mb3Itand0LXNpZ25pbmc
+      # CI's Postgres container is disposed after each run, so letting Hibernate
+      # create the schema here is safe - production stays on the "validate" default
+      SPRING_JPA_DDL_AUTO: update
 
     steps:
       - uses: actions/checkout@v4

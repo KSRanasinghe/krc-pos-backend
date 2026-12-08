@@ -39,6 +39,6 @@ public class Customer {
     private Double walletBalance = 0.0;
 
     @CreationTimestamp
-    @Column(nullable = false, updatable = false, unique = true)
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 }
